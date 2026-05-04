@@ -18,6 +18,12 @@ spring:
     console:
       enabled: true
 
+# The other applications of the suite (MediAgenda: patients and visits).
+medisuite:
+  mediagenda:
+    url: http://localhost:8080
+    timeout-ms: 5000
+
 logging:
   level:
     com.medibill: INFO
