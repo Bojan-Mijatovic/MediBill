@@ -2,6 +2,7 @@ package com.medibill.integration;
 
 import com.medibill.common.PeerUnavailableException;
 import java.time.Duration;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.beans.factory.annotation.Value;
@@ -44,6 +45,16 @@ public class HttpMediAgendaClient implements MediAgendaClient {
         try {
             Page page = http.get().uri("/api/patients?q={q}&page=0&size=8", q).retrieve().body(Page.class);
             return page == null ? List.of() : page.items();
+        } catch (ResourceAccessException e) {
+            throw new PeerUnavailableException("MediAgenda", e);
+        }
+    }
+
+    @Override
+    public List<BookingInfo> bookings() {
+        try {
+            BookingInfo[] all = http.get().uri("/api/bookings").retrieve().body(BookingInfo[].class);
+            return all == null ? List.of() : Arrays.asList(all);
         } catch (ResourceAccessException e) {
             throw new PeerUnavailableException("MediAgenda", e);
         }
