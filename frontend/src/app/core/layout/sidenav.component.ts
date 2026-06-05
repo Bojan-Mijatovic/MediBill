@@ -7,6 +7,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
   imports: [RouterLink, RouterLinkActive],
   template: `
     <nav class="nav">
+      <a routerLink="/addebiti" routerLinkActive="active">Addebiti</a>
       <a routerLink="/esenzioni" routerLinkActive="active">Esenzioni</a>
       <a routerLink="/tariffario" routerLinkActive="active">Tariffario</a>
     </nav>

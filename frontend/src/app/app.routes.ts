@@ -1,7 +1,11 @@
 import { Routes } from '@angular/router';
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'esenzioni' },
+  { path: '', pathMatch: 'full', redirectTo: 'addebiti' },
+  {
+    path: 'addebiti',
+    loadComponent: () => import('./features/charges/charges.component').then((m) => m.ChargesComponent),
+  },
   {
     path: 'esenzioni',
     loadComponent: () => import('./features/exemptions/exemptions.component').then((m) => m.ExemptionsComponent),
