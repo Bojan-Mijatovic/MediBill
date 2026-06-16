@@ -30,4 +30,16 @@ class ChargeImportServiceTest {
         assertThat(of("FRRGLI90E50A794K")).extracting(Charge::getTariffCode, Charge::getAmount)
                 .containsExactly(org.assertj.core.groups.Tuple.tuple("95.02", new java.math.BigDecimal("22.50")));
     }
+
+    @Test
+    void importingADayTwiceChargesOnce() {
+        ImportResult first = importer.importDay(LocalDate.of(2026, 11, 5));
+        ImportResult again = importer.importDay(LocalDate.of(2026, 11, 5));
+        assertThat(first.visits()).isEqualTo(2);
+        assertThat(again.visits()).isZero();
+        assertThat(again.alreadyImported()).isEqualTo(2);
+        assertThat(of("FNTCHR88R55G273T")).hasSize(2);
+        // MS_ALLERGOLOGIA has no tariff: skipped, both times.
+        assertThat(again.skipped()).singleElement().asString().contains("MS_ALLERGOLOGIA");
+    }
 }

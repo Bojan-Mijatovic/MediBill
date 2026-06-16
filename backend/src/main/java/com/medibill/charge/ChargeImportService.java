@@ -13,7 +13,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Daily import of the services to charge: the visits of the day from MediAgenda (tariff by the provider's resource
- * code).
+ * code). Importing a day twice adds
+ * nothing: every charge remembers its source.
  */
 @Service
 public class ChargeImportService {
@@ -41,6 +42,10 @@ public class ChargeImportService {
         // Visits of the day: the MediAgenda bookings with their appointment on that day.
         for (BookingInfo b : mediAgenda.bookings()) {
             if (b.appointmentAt() == null || !b.appointmentAt().toLocalDate().equals(day)) continue;
+            if (charges.existsBySourceAndSourceRef(VISITA, b.id())) {
+                already++;
+                continue;
+            }
             Optional<Tariff> tariff = tariffs.findByMediagendaResourceAndActiveTrue(b.resourceCode());
             if (tariff.isEmpty()) {
                 skipped.add(b.id() + ": no visit tariff for provider " + b.resourceCode());
