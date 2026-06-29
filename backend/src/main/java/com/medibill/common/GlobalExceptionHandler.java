@@ -28,6 +28,11 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ApiError.of(404, "NOT_FOUND", List.of(ex.getMessage())));
     }
 
+    @ExceptionHandler(ConflictException.class)
+    public ResponseEntity<ApiError> conflict(ConflictException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(ApiError.of(409, "CONFLICT", List.of(ex.getMessage())));
+    }
+
     @ExceptionHandler(PeerUnavailableException.class)
     public ResponseEntity<ApiError> peer(PeerUnavailableException ex) {
         return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(ApiError.of(502, "PEER_UNAVAILABLE", List.of(ex.getMessage())));

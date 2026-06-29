@@ -13,7 +13,7 @@ import java.time.LocalDate;
 
 /**
  * A service to charge ("addebito"): a MediAgenda visit (source VISITA, sourceRef = booking id) or a MediLab test
- * (LABORATORIO, sourceRef = request id/test code), at the tariff price.
+ * (LABORATORIO, sourceRef = request id/test code), at the tariff price. APERTO until it goes on a receipt.
  */
 @Entity
 @Table(name = "charges")
@@ -40,6 +40,8 @@ public class Charge {
     private String description;
     private BigDecimal amount;
     private String status;
+    @Column(name = "receipt_id")
+    private String receiptId;
 
     protected Charge() {}
 
@@ -57,6 +59,16 @@ public class Charge {
         return c;
     }
 
+    public void putOn(String receipt) {
+        status = IN_RICEVUTA;
+        receiptId = receipt;
+    }
+
+    public void release() {
+        status = APERTO;
+        receiptId = null;
+    }
+
     public Long getId() { return id; }
     public String getSource() { return source; }
     public String getSourceRef() { return sourceRef; }
@@ -67,4 +79,5 @@ public class Charge {
     public String getDescription() { return description; }
     public BigDecimal getAmount() { return amount; }
     public String getStatus() { return status; }
+    public String getReceiptId() { return receiptId; }
 }

@@ -10,4 +10,6 @@ public interface ChargeRepository extends JpaRepository<Charge, Long> {
     List<Charge> findAllByOrderByServiceDateDescIdAsc();
 
     List<Charge> findByFiscalCodeIgnoreCaseAndStatusOrderByServiceDateAscIdAsc(String fiscalCode, String status);
+
+    List<Charge> findByReceiptIdOrderByServiceDateAscIdAsc(String receiptId);
 }
