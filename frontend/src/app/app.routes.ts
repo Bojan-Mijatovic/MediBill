@@ -7,6 +7,10 @@ export const routes: Routes = [
     loadComponent: () => import('./features/charges/charges.component').then((m) => m.ChargesComponent),
   },
   {
+    path: 'ricevute',
+    loadComponent: () => import('./features/receipts/receipts.component').then((m) => m.ReceiptsComponent),
+  },
+  {
     path: 'esenzioni',
     loadComponent: () => import('./features/exemptions/exemptions.component').then((m) => m.ExemptionsComponent),
   },

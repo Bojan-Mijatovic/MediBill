@@ -6,6 +6,7 @@ import { SOURCE } from '../../core/i18n/labels';
 import { Charge, ImportResult } from '../../shared/models/bill.models';
 import { dayFromToday } from '../../shared/utils/dates';
 import { formatMoney } from '../../shared/utils/money';
+import { ReceiptApiService } from '../receipts/receipt-api.service';
 import { ChargeApiService } from './charge-api.service';
 
 /**
@@ -42,6 +43,7 @@ import { ChargeApiService } from './charge-api.service';
         <div class="patient" [attr.data-patient]="p.fiscalCode">
           <div class="head">
             <b>{{ p.name }}</b> · {{ p.fiscalCode }} · <span class="money">{{ money(p.total) }}</span>
+            <button type="button" class="btn-primary issue" (click)="issue(p.fiscalCode)">EMETTI RICEVUTA</button>
           </div>
           <table class="table">
             <tbody>
@@ -68,6 +70,7 @@ import { ChargeApiService } from './charge-api.service';
 })
 export class ChargesComponent {
   private readonly api = inject(ChargeApiService);
+  private readonly receipts = inject(ReceiptApiService);
   date = dayFromToday(-1);
   readonly charges = signal<Charge[]>([]);
   readonly result = signal<ImportResult | null>(null);
@@ -115,6 +118,13 @@ export class ChargesComponent {
     this.api.importDay(this.date).subscribe({
       next: (r) => { this.result.set(r); this.errors.set([]); this.busy.set(false); this.load(); },
       error: (e) => { this.errors.set(apiErrors(e)); this.busy.set(false); },
+    });
+  }
+
+  issue(fiscalCode: string): void {
+    this.receipts.issue(fiscalCode).subscribe({
+      next: (r) => { this.message.set(`Ricevuta ${r.id} emessa: ticket ${formatMoney(r.copay)}`); this.errors.set([]); this.load(); },
+      error: (e) => this.errors.set(apiErrors(e)),
     });
   }
 }
