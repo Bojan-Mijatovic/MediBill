@@ -16,12 +16,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Receipts: every open charge of a patient goes on one receipt. A charge is free when an exemption of the patient,
- * valid on the day of the service, covers its tariff; the co-pay is what is left, at most CAP per service.
+ * valid on the day of the service, covers its tariff; the co-pay is what is left, at most CAP per receipt.
  */
 @Service
 public class ReceiptService {
 
-    /** The regional maximum co-pay of a service (euro). */
+    /** The regional maximum co-pay of a receipt (euro). */
     public static final BigDecimal CAP = new BigDecimal("36.15");
 
     private final ReceiptRepository receipts;
@@ -42,20 +42,17 @@ public class ReceiptService {
         Set<String> usedExemptions = new TreeSet<>();
         double totalSum = 0;
         double exemptSum = 0;
-        double copaySum = 0;
         for (Charge c : open) {
             totalSum += c.getAmount().doubleValue();
             Exemption cover = coverOf(c);
             if (cover != null) {
                 exemptSum += c.getAmount().doubleValue();
                 usedExemptions.add(cover.getCode());
-            } else {
-                copaySum += Math.min(c.getAmount().doubleValue(), CAP.doubleValue());
             }
         }
         BigDecimal total = BigDecimal.valueOf(totalSum);
         BigDecimal exempt = BigDecimal.valueOf(exemptSum);
-        BigDecimal copay = BigDecimal.valueOf(copaySum);
+        BigDecimal copay = BigDecimal.valueOf(Math.min(totalSum - exemptSum, CAP.doubleValue()));
         LocalDateTime now = LocalDateTime.now();
         String id = String.format("RC-%d-%05d", now.getYear(), receipts.nextNumber());
         Receipt receipt = receipts.save(Receipt.issue(id, open.get(0).getFiscalCode(), open.get(0).getPatientName(), total, exempt, copay, String.join(",", usedExemptions), now));

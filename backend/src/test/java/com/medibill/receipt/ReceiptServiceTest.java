@@ -27,6 +27,15 @@ class ReceiptServiceTest {
     ChargeRepository charges;
 
     @Test
+    void theCopayOfAReceiptIsCapped() {
+        importer.importDay(LocalDate.of(2026, 11, 5)); // Fontana Chiara: two visits of 22,50 €
+        ReceiptView r = service.issue(new ReceiptRequest("FNTCHR88R55G273T"));
+        assertThat(r.total()).isEqualByComparingTo("45.00");
+        assertThat(r.copay()).isEqualByComparingTo("36.15");
+        assertThat(r.lines()).hasSize(2);
+    }
+
+    @Test
     void aTotalExemptionMakesTheReceiptFree() {
         importer.importDay(LocalDate.of(2026, 11, 10)); // Romano Luca, exemption 048
         ReceiptView r = service.issue(new ReceiptRequest("RMNLCU66H20D969W"));
