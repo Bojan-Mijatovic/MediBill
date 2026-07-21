@@ -31,9 +31,9 @@ import { ReceiptApiService } from './receipt-api.service';
               <td><button type="button" class="btn-text" (click)="toggle(r.id)">{{ r.id }}</button></td>
               <td>{{ r.issuedAt | date: 'dd/MM/yyyy HH:mm' }}</td>
               <td>{{ r.patientName }}</td>
-              <td class="money">{{ r.total }}</td>
-              <td class="money">{{ r.exempt }} @if (r.exemptionCodes) { <span class="chip exempt">{{ r.exemptionCodes }}</span> }</td>
-              <td class="money copay">{{ r.copay }}</td>
+              <td class="money">{{ money(r.total) }}</td>
+              <td class="money">{{ money(r.exempt) }} @if (r.exemptionCodes) { <span class="chip exempt">{{ r.exemptionCodes }}</span> }</td>
+              <td class="money copay">{{ money(r.copay) }}</td>
               <td><span [class]="'chip ' + r.status.toLowerCase()">{{ statusLabel(r.status) }}</span></td>
               <td class="actions">
                 @if (r.status === 'EMESSA') {
@@ -47,7 +47,7 @@ import { ReceiptApiService } from './receipt-api.service';
                 <table class="table">
                   @for (l of r.lines; track l.chargeId) {
                     <tr><td>{{ l.serviceDate | date: 'dd/MM/yyyy' }}</td><td>{{ l.tariffCode }} · {{ l.description }}</td>
-                      <td class="money">{{ l.amount }}</td><td>@if (l.exempt) { <span class="chip exempt">esente</span> }</td></tr>
+                      <td class="money">{{ money(l.amount) }}</td><td>@if (l.exempt) { <span class="chip exempt">esente</span> }</td></tr>
                   }
                 </table>
               </td></tr>
@@ -91,7 +91,7 @@ export class ReceiptsComponent {
   }
 
   pay(r: Receipt): void {
-    this.api.pay(r.id).subscribe({ next: (done) => this.done(`${done.id} pagata: ${done.copay}`), error: (e) => this.errors.set(apiErrors(e)) });
+    this.api.pay(r.id).subscribe({ next: (done) => this.done(`${done.id} pagata: ${formatMoney(done.copay)}`), error: (e) => this.errors.set(apiErrors(e)) });
   }
 
   storno(r: Receipt): void {
