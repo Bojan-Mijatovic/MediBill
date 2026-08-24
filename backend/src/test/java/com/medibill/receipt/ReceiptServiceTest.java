@@ -36,6 +36,16 @@ class ReceiptServiceTest {
     }
 
     @Test
+    void anExpiredExemptionDoesNotApply() {
+        // Bianchi Laura: E02 ended on 2026-06-30, the visit is of 2026-11-06.
+        importer.importDay(LocalDate.of(2026, 11, 6));
+        ReceiptView r = service.issue(new ReceiptRequest("BNCLRA85C45L219Y"));
+        assertThat(r.exempt()).isEqualByComparingTo("0");
+        assertThat(r.exemptionCodes()).isEmpty();
+        assertThat(r.copay()).isPositive();
+    }
+
+    @Test
     void aTotalExemptionMakesTheReceiptFree() {
         importer.importDay(LocalDate.of(2026, 11, 10)); // Romano Luca, exemption 048
         ReceiptView r = service.issue(new ReceiptRequest("RMNLCU66H20D969W"));

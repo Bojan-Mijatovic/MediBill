@@ -33,9 +33,9 @@ public class ExemptionService {
         return exemptions.findAllByOrderByPatientNameAscValidFromDesc();
     }
 
-    /** The exemptions of a patient. */
+    /** The exemptions of a patient that are valid on `day` (the day of the service, not the day of the receipt). */
     @Transactional(readOnly = true)
     public List<Exemption> validOn(String fiscalCode, LocalDate day) {
-        return exemptions.findByFiscalCodeIgnoreCase(fiscalCode);
+        return exemptions.findByFiscalCodeIgnoreCase(fiscalCode).stream().filter(e -> e.validOn(day)).toList();
     }
 }
