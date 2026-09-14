@@ -2,8 +2,12 @@ package com.medibill.charge;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.medibill.integration.FakeMediLabClient;
+import com.medibill.integration.LabOrderInfo;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -18,6 +22,14 @@ class ChargeImportServiceTest {
 
     @Autowired
     ChargeRepository charges;
+
+    @Autowired
+    FakeMediLabClient mediLab;
+
+    @AfterEach
+    void defaults() {
+        mediLab.reset();
+    }
 
     private List<Charge> of(String fiscalCode) {
         return charges.findByFiscalCodeIgnoreCaseAndStatusOrderByServiceDateAscIdAsc(fiscalCode, Charge.APERTO);
@@ -41,5 +53,19 @@ class ChargeImportServiceTest {
         assertThat(of("FNTCHR88R55G273T")).hasSize(2);
         // MS_ALLERGOLOGIA has no tariff: skipped, both times.
         assertThat(again.skipped()).singleElement().asString().contains("MS_ALLERGOLOGIA");
+    }
+
+    @Test
+    void importsTheTestsReportedInMediLab() {
+        ImportResult r = importer.importDay(LocalDate.of(2026, 11, 3));
+        assertThat(r.tests()).isEqualTo(5);
+        assertThat(of("MRNPLA61S03C351V")).extracting(Charge::getSource).containsOnly(ChargeImportService.LABORATORIO);
+    }
+
+    @Test
+    void testsAlreadyChargedAreNotChargedAgain() {
+        ImportResult r = importer.importDay(LocalDate.of(2026, 11, 2));
+        assertThat(r.tests()).isZero();
+        assertThat(r.alreadyImported()).isEqualTo(3);
     }
 }
