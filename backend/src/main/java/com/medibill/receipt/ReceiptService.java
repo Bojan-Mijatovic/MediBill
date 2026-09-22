@@ -40,19 +40,18 @@ public class ReceiptService {
         if (open.isEmpty()) throw new ConflictException("charges: no open charges for " + request.fiscalCode());
 
         Set<String> usedExemptions = new TreeSet<>();
-        double totalSum = 0;
-        double exemptSum = 0;
+        BigDecimal total = BigDecimal.ZERO;
+        BigDecimal exempt = BigDecimal.ZERO;
         for (Charge c : open) {
-            totalSum += c.getAmount().doubleValue();
+            total = total.add(c.getAmount());
             Exemption cover = coverOf(c);
             if (cover != null) {
-                exemptSum += c.getAmount().doubleValue();
+                exempt = exempt.add(c.getAmount());
                 usedExemptions.add(cover.getCode());
             }
         }
-        BigDecimal total = BigDecimal.valueOf(totalSum);
-        BigDecimal exempt = BigDecimal.valueOf(exemptSum);
-        BigDecimal copay = BigDecimal.valueOf(Math.min(totalSum - exemptSum, CAP.doubleValue()));
+        BigDecimal copay = total.subtract(exempt).min(CAP);
+
         LocalDateTime now = LocalDateTime.now();
         String id = String.format("RC-%d-%05d", now.getYear(), receipts.nextNumber());
         Receipt receipt = receipts.save(Receipt.issue(id, open.get(0).getFiscalCode(), open.get(0).getPatientName(), total, exempt, copay, String.join(",", usedExemptions), now));

@@ -36,6 +36,22 @@ class ReceiptServiceTest {
     }
 
     @Test
+    void amountsAreExactToTheCent() {
+        ReceiptView r = service.issue(new ReceiptRequest("RSSMRA80A01F205X")); // three tests of 1,13 €
+        assertThat(r.copay()).isEqualByComparingTo("3.39");
+        assertThat(r.copay().stripTrailingZeros().scale()).isLessThanOrEqualTo(2);
+    }
+
+    @Test
+    void aDiseaseExemptionCoversItsTariffsOnly() {
+        importer.importDay(LocalDate.of(2026, 11, 3)); // Marino Paolo, exemption 013: glucose and HbA1c are free
+        ReceiptView r = service.issue(new ReceiptRequest("MRNPLA61S03C351V"));
+        assertThat(r.exempt()).isEqualByComparingTo("10.73");
+        assertThat(r.copay()).isEqualByComparingTo("3.39");
+        assertThat(r.exemptionCodes()).isEqualTo("013");
+    }
+
+    @Test
     void anExpiredExemptionDoesNotApply() {
         // Bianchi Laura: E02 ended on 2026-06-30, the visit is of 2026-11-06.
         importer.importDay(LocalDate.of(2026, 11, 6));
