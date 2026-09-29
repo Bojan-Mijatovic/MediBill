@@ -68,4 +68,13 @@ class ChargeImportServiceTest {
         assertThat(r.tests()).isZero();
         assertThat(r.alreadyImported()).isEqualTo(3);
     }
+
+    @Test
+    void aTestWithoutTariffIsSkippedNotFailed() {
+        mediLab.reported.put(LocalDate.of(2026, 11, 6), List.of(new LabOrderInfo("RL-2026-00099", "RSSMRA80A01F205X", "Rossi Mario", "REFERTATA",
+                LocalDateTime.of(2026, 11, 6, 12, 0), List.of(FakeMediLabClient.exam("GLU", "90.27.1"), FakeMediLabClient.exam("VITD", "90.99.9")))));
+        ImportResult r = importer.importDay(LocalDate.of(2026, 11, 6));
+        assertThat(r.tests()).isEqualTo(1);
+        assertThat(r.skipped()).singleElement().asString().contains("90.99.9");
+    }
 }

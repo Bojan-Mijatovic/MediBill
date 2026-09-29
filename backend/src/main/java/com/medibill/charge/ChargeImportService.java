@@ -67,8 +67,12 @@ public class ChargeImportService {
                     already++;
                     continue;
                 }
-                Tariff tariff = tariffs.findById(exam.tariffCode()).orElseThrow();
-                charges.save(Charge.of(LABORATORIO, ref, day, order.fiscalCode(), order.patientName(), tariff));
+                Optional<Tariff> tariff = tariffs.findById(exam.tariffCode()).filter(Tariff::isActive);
+                if (tariff.isEmpty()) {
+                    skipped.add(ref + ": tariff " + exam.tariffCode() + " is not in the fee schedule");
+                    continue;
+                }
+                charges.save(Charge.of(LABORATORIO, ref, day, order.fiscalCode(), order.patientName(), tariff.get()));
                 tests++;
             }
         }
