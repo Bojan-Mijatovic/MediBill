@@ -78,5 +78,6 @@ class ReceiptServiceTest {
 
         assertThat(service.pay("RC-2026-00041").status()).isEqualTo(Receipt.PAGATA);
         assertThatThrownBy(() -> service.pay("RC-2026-00041")).isInstanceOf(ConflictException.class);
+        assertThatThrownBy(() -> service.storno("RC-2026-00041")).isInstanceOf(ConflictException.class);
     }
 }

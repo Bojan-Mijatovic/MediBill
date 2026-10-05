@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 
 /**
  * A receipt ("ricevuta") for the open charges of a patient: the total at tariff price, the part covered by
- * exemptions, and the co-pay ("ticket") the patient pays. EMESSA → PAGATA, or STORNATA (cancelled).
+ * exemptions, and the co-pay ("ticket") the patient pays. EMESSA → PAGATA, or STORNATA (cancelled) while unpaid.
  */
 @Entity
 @Table(name = "receipts")
@@ -60,6 +60,7 @@ public class Receipt {
     }
 
     void storno() {
+        if (!EMESSA.equals(status)) throw new ConflictException("status: only an unpaid receipt can be cancelled (" + id + " is " + status + ")");
         status = STORNATA;
     }
 
