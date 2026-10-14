@@ -11,6 +11,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
       <a routerLink="/ricevute" routerLinkActive="active">Ricevute</a>
       <a routerLink="/esenzioni" routerLinkActive="active">Esenzioni</a>
       <a routerLink="/tariffario" routerLinkActive="active">Tariffario</a>
+      <a routerLink="/report" routerLinkActive="active">Report incassi</a>
     </nav>
   `,
   styles: `

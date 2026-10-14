@@ -11,3 +11,14 @@ export function dayFromToday(offset: number): string {
   d.setDate(d.getDate() + offset);
   return localIsoDate(d);
 }
+
+/** "2026-10" for the month of `date` (local time). */
+export function monthOf(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth()).padStart(2, '0')}`;
+}
+
+/** "2026-10" moved by `delta` months. */
+export function addMonths(month: string, delta: number): string {
+  const [y, m] = month.split('-').map(Number);
+  return monthOf(new Date(y, m - 1 + delta, 1));
+}
