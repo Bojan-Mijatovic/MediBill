@@ -24,12 +24,13 @@ public class ReportController {
         this.receipts = receipts;
     }
 
-    /** GET /api/reports/monthly?month=2026-10: receipts issued in the month. */
+    /** GET /api/reports/monthly?month=2026-10: receipts issued in the month; cancelled (STORNATA) ones do not count. */
     @GetMapping("/monthly")
     @Transactional(readOnly = true)
     public MonthlyReport monthly(@RequestParam @DateTimeFormat(pattern = "yyyy-MM") YearMonth month) {
         List<Receipt> list = receipts.findAllByOrderByIssuedAtDesc().stream()
                 .filter(r -> YearMonth.from(r.getIssuedAt()).equals(month))
+                .filter(r -> !Receipt.STORNATA.equals(r.getStatus()))
                 .toList();
         Map<String, Integer> byStatus = new TreeMap<>();
         list.forEach(r -> byStatus.merge(r.getStatus(), 1, Integer::sum));
