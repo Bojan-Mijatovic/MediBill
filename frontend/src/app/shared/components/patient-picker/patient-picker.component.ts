@@ -7,7 +7,7 @@ import { MediAgendaApiService } from '../../services/mediagenda-api.service';
 
 /**
  * Patient field of "Nuova richiesta": searches the MediAgenda registry by last name or fiscal code.
- * Emits the chosen patient.
+ * Emits the chosen patient, and null as soon as the text no longer is that patient (edited or cleared).
  */
 @Component({
   selector: 'app-patient-picker',
@@ -69,6 +69,11 @@ export class PatientPickerComponent implements OnDestroy {
 
   onInput(value: string): void {
     this.text.set(value);
+    // The text no longer names the chosen patient: the form must not keep sending the old patientId.
+    if (this.chosen) {
+      this.chosen = null;
+      this.picked.emit(null);
+    }
     this.typed.next(value);
   }
 
