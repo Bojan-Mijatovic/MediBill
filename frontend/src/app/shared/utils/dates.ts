@@ -14,7 +14,7 @@ export function dayFromToday(offset: number): string {
 
 /** "2026-10" for the month of `date` (local time). */
 export function monthOf(date: Date): string {
-  return `${date.getFullYear()}-${String(date.getMonth()).padStart(2, '0')}`;
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
 }
 
 /** "2026-10" moved by `delta` months. */
