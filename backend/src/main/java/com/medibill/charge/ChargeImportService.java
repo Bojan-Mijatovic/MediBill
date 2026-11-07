@@ -10,6 +10,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,6 +24,9 @@ public class ChargeImportService {
 
     public static final String VISITA = Tariff.VISITA;
     public static final String LABORATORIO = Tariff.LABORATORIO;
+
+    /** MediAgenda booking statuses that are charged: confirmed or done. Any other (ANNULLATA, ...) is not. */
+    static final Set<String> CHARGEABLE_BOOKING_STATUSES = Set.of("CONFERMATA", "COMPLETATA");
 
     private final ChargeRepository charges;
     private final TariffRepository tariffs;
@@ -46,6 +50,8 @@ public class ChargeImportService {
         // Visits of the day: the MediAgenda bookings with their appointment on that day.
         for (BookingInfo b : mediAgenda.bookings()) {
             if (b.appointmentAt() == null || !b.appointmentAt().toLocalDate().equals(day)) continue;
+            // BIL-19: MediAgenda also returns ANNULLATA bookings; only the chargeable statuses become a charge.
+            if (b.status() == null || !CHARGEABLE_BOOKING_STATUSES.contains(b.status())) continue;
             if (charges.existsBySourceAndSourceRef(VISITA, b.id())) {
                 already++;
                 continue;
