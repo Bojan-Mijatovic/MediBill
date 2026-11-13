@@ -18,6 +18,9 @@ Receipts for the patient's open charges. From the Addebiti page (EMETTI RICEVUTA
 
 ## Known issues
 
+### BIL-10: An expired exemption still makes the visit free
+The full entry is in [Esenzioni](esenzioni.md#bil-10-an-expired-exemption-still-makes-the-visit-free) (the exemption validity dates were ignored by `ExemptionService.validOn()`; commit e2bf2e7).
+
 ### BIL-9: Ricevute shows amounts as 22.5 instead of 22,50 €
 - **Type**: bug
 - **Resolved**: 2026-07-21 by Chiara Marchetti (commit f453d98)

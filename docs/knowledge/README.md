@@ -6,12 +6,14 @@ Known problems of this application, their root causes and their fixes, one file 
 
 | Component | Description |
 |---|---|
+| [Esenzioni](esenzioni.md) | Co-pay exemptions of the patients (codes, validity dates), the Esenzioni page, and which exemptions a receipt applies |
 | [Import addebiti](import-addebiti.md) | Daily import of the services to charge (MediAgenda visits, MediLab tests) and the Addebiti page |
 | [Ricevute](ricevute.md) | Receipts of the patient's open charges: exemptions, co-pay (Ticket) cap, PAGA / STORNA, and the Ricevute page |
 | [Shared (forms, money, layout)](shared-forms-money-layout.md) | Frontend helpers shared by the pages: dates, money formatting, patient picker, app layout |
 
 ## Documented tickets
 
+- BIL-10: An expired exemption still makes the visit free ([Esenzioni](esenzioni.md#bil-10-an-expired-exemption-still-makes-the-visit-free), 2026-08-24)
 - BIL-9: Ricevute shows amounts as 22.5 instead of 22,50 € ([Ricevute](ricevute.md#bil-9-ricevute-shows-amounts-as-225-instead-of-2250-), 2026-07-21)
 - BIL-8: Co-pay above 36,15 € with two visits ([Ricevute](ricevute.md#bil-8-co-pay-above-3615--with-two-visits), 2026-07-14)
 - BIL-6: "Ieri" imports the day before yesterday ([Import addebiti](import-addebiti.md#bil-6-ieri-imports-the-day-before-yesterday), 2026-06-22)
