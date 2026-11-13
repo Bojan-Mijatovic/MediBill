@@ -7,9 +7,11 @@ Known problems of this application, their root causes and their fixes, one file 
 | Component | Description |
 |---|---|
 | [Import addebiti](import-addebiti.md) | Daily import of the services to charge (MediAgenda visits, MediLab tests) and the Addebiti page |
+| [Ricevute](ricevute.md) | Receipts of the patient's open charges: exemptions, co-pay (Ticket) cap, PAGA / STORNA, and the Ricevute page |
 | [Shared (forms, money, layout)](shared-forms-money-layout.md) | Frontend helpers shared by the pages: dates, money formatting, patient picker, app layout |
 
 ## Documented tickets
 
+- BIL-8: Co-pay above 36,15 € with two visits ([Ricevute](ricevute.md#bil-8-co-pay-above-3615--with-two-visits), 2026-07-14)
 - BIL-6: "Ieri" imports the day before yesterday ([Import addebiti](import-addebiti.md#bil-6-ieri-imports-the-day-before-yesterday), 2026-06-22)
 - BIL-5: Importing a day twice charges its visits twice ([Import addebiti](import-addebiti.md#bil-5-importing-a-day-twice-charges-its-visits-twice), 2026-06-16)
