@@ -18,6 +18,17 @@ Receipts for the patient's open charges. From the Addebiti page (EMETTI RICEVUTA
 
 ## Known issues
 
+### BIL-14: A paid receipt can be cancelled
+- **Type**: bug
+- **Resolved**: 2026-10-05 by Roberto Ferri (commit 0c6609f)
+- **Symptom**: a receipt already paid (status PAGATA) was cancelled (STORNA) by mistake: it became STORNATA, its charges went back to the Addebiti page as open, and the patient got a second receipt for the same services. Backend, `POST /api/receipts/{id}/storno`. Found in testing (label COLLAUDO).
+- **Search terms**: `Ricevute`, `/ricevute`, `STORNA`, `storno`, `Stornata`, `STORNATA`, `Pagata`, `PAGATA`, `Addebiti`, `ricevuta pagata stornata`, `storno di una ricevuta pagata`, `addebiti di nuovo aperti`, `seconda ricevuta`, `ricevuta doppia`, `paid receipt cancelled`, `cancel a paid receipt`, `charges reopened after payment`, `patient charged twice`, `duplicate receipt`, `POST /api/receipts/{id}/storno`, `Receipt.storno`, `ConflictException`, `409`, `only an unpaid receipt can be cancelled`
+- **Root cause**: `Receipt.storno()` set the status to STORNATA without checking the current status (unlike `pay()`, which already required EMESSA), so `ReceiptService.storno()` accepted a PAGATA receipt and released its charges (`Charge::release`), which could then be put on a new receipt (**confirmed**: commit 0c6609f and the comment by Roberto Ferri on BIL-14: "Receipt.storno() requires EMESSA now (409 otherwise)"). The Ricevute page only shows STORNA for EMESSA receipts (since BIL-7), so the paid receipt was **assumed** to have been cancelled through a direct API call or from a page loaded before the payment; the ticket does not say how.
+- **Fix**: `Receipt.storno()` now throws `ConflictException("status: only an unpaid receipt can be cancelled (<id> is <status>)")` unless the receipt is EMESSA, which the API returns as HTTP 409 CONFLICT; the class Javadoc now says "STORNATA (cancelled) while unpaid". Commit 0c6609f, file `backend/src/main/java/com/medibill/receipt/Receipt.java`; the test `ReceiptServiceTest.anUnpaidReceiptCanBeCancelledAPaidOneNot` now also checks that cancelling the paid receipt `RC-2026-00041` throws `ConflictException`. Because the check is on EMESSA, cancelling an already STORNATA receipt is rejected too (it would otherwise release its charges again).
+- **How to verify**: run `ReceiptServiceTest.anUnpaidReceiptCanBeCancelledAPaidOneNot`. Against the API, pay a receipt (`POST /api/receipts/{id}/pay`), then call `POST /api/receipts/{id}/storno` and check the answer is 409 with "only an unpaid receipt can be cancelled", the receipt stays PAGATA on `/ricevute`, and its charges do not reappear on Addebiti.
+- **Prevent recurrence**: the regression assertion above. **Assumed** (not in the ticket or commit): the commit changes no data, so receipts paid and then cancelled before the fix (with a second receipt issued for the same charges) need to be found and corrected by hand; every status change of a receipt should check the current status in the entity, as `pay()` and `storno()` now both do.
+- **Related**: BIL-7 (receipts with PAGA / STORNA, linked on the ticket, where `storno()` was introduced without the check), BIL-16 (the monthly report leaves out STORNATA receipts; a later change in Report incassi, **assumed** related only because it depends on a STORNATA receipt never having been paid, not stated in either ticket)
+
 ### BIL-12: Co-pay shown as 3,3899999999999997 €
 - **Type**: bug
 - **Resolved**: 2026-09-22 by Matteo Vitale (commit 57cdcd0)
