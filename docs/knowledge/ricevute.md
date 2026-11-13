@@ -18,6 +18,17 @@ Receipts for the patient's open charges. From the Addebiti page (EMETTI RICEVUTA
 
 ## Known issues
 
+### BIL-12: Co-pay shown as 3,3899999999999997 €
+- **Type**: bug
+- **Resolved**: 2026-09-22 by Matteo Vitale (commit 57cdcd0)
+- **Symptom**: a patient with three tests of 1,13 € each got a receipt whose co-pay (Ticket) was printed on the receipt PDF as `3,3899999999999997 €` instead of `3,39 €`, and the cash register refused the amount. Backend, `POST /api/receipts` (EMETTI RICEVUTA). Found in testing (label COLLAUDO).
+- **Search terms**: `Ricevute`, `/ricevute`, `EMETTI RICEVUTA`, `Ticket`, `3,3899999999999997`, `3.3899999999999997`, `1,13`, `3,39`, `ricevuta PDF`, `cassa rifiuta importo`, `ticket con troppi decimali`, `importo non arrotondato`, `errore di arrotondamento`, `co-pay with many decimals`, `floating point rounding`, `receipt amount not exact`, `cash register refuses amount`, `double`, `BigDecimal`, `POST /api/receipts`, `ReceiptService.issue`
+- **Root cause**: `ReceiptService.issue()` added up the charge amounts in `double` (`totalSum += c.getAmount().doubleValue()`, same for the exempt sum) and only then converted back with `BigDecimal.valueOf(...)`, so binary floating-point error leaked into total, exempt amount and co-pay: 1,13 + 1,13 + 1,13 became 3.3899999999999997 (**confirmed**: commit 57cdcd0 and the comment by Matteo Vitale on BIL-12).
+- **Fix**: `issue()` now uses `BigDecimal` throughout: `total = total.add(c.getAmount())`, `exempt = exempt.add(c.getAmount())`, and `copay = total.subtract(exempt).min(CAP)` (no more `double` and `Math.min`). Commit 57cdcd0, file `backend/src/main/java/com/medibill/receipt/ReceiptService.java`; new tests in `ReceiptServiceTest`: `amountsAreExactToTheCent` (three tests of 1,13 €: co-pay 3,39 with at most two decimals) and `aDiseaseExemptionCoversItsTariffsOnly` (exemption 013 covers only its tariffs: exempt 10,73 €, co-pay 3,39 €).
+- **How to verify**: run `ReceiptServiceTest.amountsAreExactToTheCent`. In the app, issue a receipt (EMETTI RICEVUTA) for a patient with three open charges of 1,13 € and check that the Ticket is exactly 3,39 € in the response, on `/ricevute` and on the receipt PDF.
+- **Prevent recurrence**: the regression tests above. **Assumed** (not in the ticket or commit): never convert money to `double`; keep amounts in `BigDecimal` from the charge to the receipt. **Assumed**: the `receipts` columns are `DECIMAL(10,2)` (V4), so the database stored the value rounded and the long value came from the view built in memory at issue time; the commit changes no data.
+- **Related**: BIL-7 (receipts with co-pay and exemptions, linked on the ticket, where this calculation was introduced), BIL-8 (same co-pay formula, the per-receipt cap, later rewritten in `BigDecimal` by this fix), BIL-9 (amount format on the Ricevute page, a different cause in the frontend)
+
 ### BIL-10: An expired exemption still makes the visit free
 The full entry is in [Esenzioni](esenzioni.md#bil-10-an-expired-exemption-still-makes-the-visit-free) (the exemption validity dates were ignored by `ExemptionService.validOn()`; commit e2bf2e7).
 
