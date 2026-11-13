@@ -13,6 +13,7 @@ Known problems of this application, their root causes and their fixes, one file 
 
 ## Documented tickets
 
+- BIL-13: Import fails with error 500 when a test has no tariff ([Import addebiti](import-addebiti.md#bil-13-import-fails-with-error-500-when-a-test-has-no-tariff), 2026-09-29)
 - BIL-12: Co-pay shown as 3,3899999999999997 € ([Ricevute](ricevute.md#bil-12-co-pay-shown-as-33899999999999997-), 2026-09-22)
 - BIL-10: An expired exemption still makes the visit free ([Esenzioni](esenzioni.md#bil-10-an-expired-exemption-still-makes-the-visit-free), 2026-08-24)
 - BIL-9: Ricevute shows amounts as 22.5 instead of 22,50 € ([Ricevute](ricevute.md#bil-9-ricevute-shows-amounts-as-225-instead-of-2250-), 2026-07-21)

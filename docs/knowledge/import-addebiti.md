@@ -19,6 +19,17 @@ The daily import of the services to charge ("addebiti"). On the Addebiti page (`
 
 ## Known issues
 
+### BIL-13: Import fails with error 500 when a test has no tariff
+- **Type**: bug
+- **Resolved**: 2026-09-29 by Matteo Vitale (commit 35b58e0)
+- **Symptom**: the import of a day (25/09) on the Addebiti page (`/addebiti`, IMPORTA, backend `POST /api/charges/import?date=`) failed with "Errore 500" and nothing was imported for that day, not even the MediAgenda visits. Trigger: one test reported in MediLab that day (vitamin D, tariff code `90.99.9`) whose tariff code was not yet in the fee schedule.
+- **Search terms**: `Errore 500`, `error 500`, `IMPORTA`, `Addebiti`, `/addebiti`, `Import addebiti`, `POST /api/charges/import`, `MediLab`, `90.99.9`, `vitamina D`, `vitamin D`, `tariffa mancante`, `tariff missing`, `is not in the fee schedule`, `nomenclatore`, `fee schedule`, `NoSuchElementException`, `orElseThrow`, `import non importa niente`, `nessuna visita importata`, `import fails`, `nothing imported`, `new lab test`, `nuovo esame`, `skipped`, `saltati`
+- **Root cause**: in `ChargeImportService.importDay` the MediLab test loop looked up the tariff with `tariffs.findById(exam.tariffCode()).orElseThrow()`; a test whose tariff code is not in the fee schedule threw an exception, which ended the whole import with a 500, and because `importDay` is `@Transactional` the visits already charged in the same run were rolled back too (**confirmed**: commit 35b58e0 and the comment by Matteo Vitale on BIL-13; the rollback explanation is **assumed** from the `@Transactional` annotation and matches the ticket's "not even the visits").
+- **Fix**: the test loop now uses `tariffs.findById(exam.tariffCode()).filter(Tariff::isActive)`; when no (active) tariff is found, the test is added to the result's `skipped` list as `<requestId>/<testCode>: tariff <code> is not in the fee schedule` and the import continues, the same way visits without a provider tariff were already skipped. The Addebiti page already shows the `skipped` list under the import result. Side effect of the same change: a test whose tariff exists but is inactive is now skipped too, instead of being charged (**confirmed** by the diff). Commit 35b58e0, file `backend/src/main/java/com/medibill/charge/ChargeImportService.java`, new test `ChargeImportServiceTest.aTestWithoutTariffIsSkippedNotFailed`.
+- **How to verify**: run `ChargeImportServiceTest` (`aTestWithoutTariffIsSkippedNotFailed`: an order with `GLU` (90.27.1) and `VITD` (90.99.9) imports 1 test and lists one skipped entry containing `90.99.9`). In the app, import a day with a MediLab test whose tariff code is not in the fee schedule: the result shows the other visits and tests imported and the test listed under the skipped entries, no Errore 500.
+- **Prevent recurrence**: none mentioned in the ticket or commit. **Assumed**: a skipped test is not charged at all, so once its tariff is added to the fee schedule the day must be imported again (the already-imported check of BIL-5 keeps the re-import from duplicating the rest); the billing office should watch the skipped list after each import.
+- **Related**: BIL-11 (the MediLab test import that introduced the `orElseThrow`, linked on the ticket), BIL-5 (already-imported check that makes re-importing the day safe)
+
 ### BIL-6: "Ieri" imports the day before yesterday
 - **Type**: bug
 - **Resolved**: 2026-06-22 by Chiara Marchetti (commit 232b9d8)
