@@ -16,6 +16,9 @@ Frontend building blocks used by several pages: the date helpers (local calendar
 
 ## Known issues
 
+### BIL-18: Report incassi opens on the previous month
+`monthOf()` in `dates.ts` used `Date.getMonth()`, which counts from 0, so in November it returned "2026-10" and Report incassi opened on October; fixed in commit 0ca5391 (`getMonth() + 1`). The full entry is in [Report incassi](report-incassi.md#bil-18-report-incassi-opens-on-the-previous-month).
+
 ### BIL-17: Exemption saved for the previously picked patient
 `PatientPickerComponent.onInput()` did not forget the picked patient when the text was edited, so the Esenzioni page saved the exemption for the old patient; fixed in commit e1462f9 (emits `picked(null)` on edit), the same fix MediLab made in LAB-19. The full entry is in [Esenzioni](esenzioni.md#bil-17-exemption-saved-for-the-previously-picked-patient).
 

@@ -14,6 +14,7 @@ Known problems of this application, their root causes and their fixes, one file 
 
 ## Documented tickets
 
+- BIL-18: Report incassi opens on the previous month ([Report incassi](report-incassi.md#bil-18-report-incassi-opens-on-the-previous-month), 2026-11-02)
 - BIL-17: Exemption saved for the previously picked patient ([Esenzioni](esenzioni.md#bil-17-exemption-saved-for-the-previously-picked-patient), 2026-10-26)
 - BIL-16: Report incassi counts cancelled receipts ([Report incassi](report-incassi.md#bil-16-report-incassi-counts-cancelled-receipts), 2026-10-19)
 - BIL-14: A paid receipt can be cancelled ([Ricevute](ricevute.md#bil-14-a-paid-receipt-can-be-cancelled), 2026-10-05)
