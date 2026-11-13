@@ -18,6 +18,17 @@ Receipts for the patient's open charges. From the Addebiti page (EMETTI RICEVUTA
 
 ## Known issues
 
+### BIL-9: Ricevute shows amounts as 22.5 instead of 22,50 €
+- **Type**: bug
+- **Resolved**: 2026-07-21 by Chiara Marchetti (commit f453d98)
+- **Symptom**: on the Ricevute page (`/ricevute`) the amounts were printed as raw numbers, e.g. `22.5` and `15.49` instead of `22,50 €` and `15,49 €`: the Importo, Esente and Ticket columns of the receipt list, the amount of each receipt line, and the message after PAGA ("… pagata: 22.5"). Frontend only; found in testing (label COLLAUDO).
+- **Search terms**: `Ricevute`, `/ricevute`, `22.5`, `15.49`, `22,50 €`, `Importo`, `Esente`, `Ticket`, `PAGA`, `pagata`, `importi senza euro`, `importi senza decimali`, `formato importi errato`, `punto invece della virgola`, `amounts shown as 22.5`, `amount format wrong`, `missing euro sign`, `missing two decimals`, `formatMoney`
+- **Root cause**: the template of `receipts.component.ts` interpolated the numbers directly (`{{ r.total }}`, `{{ r.exempt }}`, `{{ r.copay }}`, `{{ l.amount }}`) and the PAGA message used `${done.copay}`, instead of the shared `formatMoney()` (`frontend/src/app/shared/utils/money.ts`, Italian euro format with two decimals) used by the other pages (**confirmed**: commit f453d98 and the comment by Chiara Marchetti on BIL-9).
+- **Fix**: the receipt totals, exempt amount, co-pay and line amounts now go through the component's `money()` helper (which calls `formatMoney()`), and the PAGA message uses `formatMoney(done.copay)`. Commit f453d98, file `frontend/src/app/features/receipts/receipts.component.ts`. The backend and the stored amounts are unchanged.
+- **How to verify**: open `/ricevute` with a receipt of 22,50 € and check that Importo, Esente, Ticket and the expanded lines show `22,50 €` (comma, two decimals, euro sign), then PAGA an issued receipt and check the message shows the co-pay in the same format.
+- **Prevent recurrence**: none mentioned in the ticket or commit. **Assumed**: show every amount on a page through `formatMoney()` (as Addebiti, Report and Tariffario already do), never with a bare `{{ value }}`.
+- **Related**: BIL-7 (the Ricevute page was introduced there, linked on the ticket)
+
 ### BIL-8: Co-pay above 36,15 € with two visits
 - **Type**: bug
 - **Resolved**: 2026-07-14 by Matteo Vitale (commit e1c60dd)
