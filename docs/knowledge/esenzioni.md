@@ -14,9 +14,20 @@ Co-pay exemptions ("esenzioni ticket") of the MediAgenda patients. The billing o
 - `frontend/src/app/features/exemptions/exemptions.component.ts`: the Esenzioni page (form, list with the "scaduta" chip for expired exemptions)
 - `frontend/src/app/features/exemptions/exemption-api.service.ts`: HTTP calls to `/api/exemptions`
 
-**People who know it**: Roberto Ferri (BIL-3, BIL-10: exemptions backend), Chiara Marchetti (BIL-3: the Esenzioni page)
+**People who know it**: Roberto Ferri (BIL-3, BIL-10: exemptions backend), Chiara Marchetti (BIL-3: the Esenzioni page; BIL-17: the patient picker)
 
 ## Known issues
+
+### BIL-17: Exemption saved for the previously picked patient
+- **Type**: bug
+- **Resolved**: 2026-10-26 by Chiara Marchetti (commit e1462f9)
+- **Symptom**: on the Esenzioni page (`/esenzioni`) the user picked a patient by mistake in the Paziente field, then typed another patient's last name over it and pressed SALVA without picking from the suggestions again: the exemption was registered (`POST /api/exemptions`) for the first, wrongly picked patient. Frontend.
+- **Search terms**: `esenzione salvata sul paziente sbagliato`, `esenzione registrata per un altro paziente`, `paziente sbagliato`, `Paziente`, `Cognome o codice fiscale (MediAgenda)`, `SALVA`, `Esenzione registrata per`, `Esenzioni`, `/esenzioni`, `exemption saved for the wrong patient`, `previously picked patient`, `patient picker keeps old patient`, `edited patient field ignored`, `app-patient-picker`, `PatientPickerComponent`, `onInput`, `POST /api/exemptions`
+- **Root cause**: the shared `PatientPickerComponent` emitted `picked` only when a suggestion was chosen; editing or clearing the text afterwards changed the field but never told the page, so `ExemptionsComponent.patient` kept the old patient, SALVA stayed enabled and `save()` sent the old patient's id (**confirmed**: commit e1462f9 and the comment by Chiara Marchetti on BIL-17). The picker had been copied from MediLab (BIL-3, commit 00cf296) before MediLab fixed the same bug in LAB-19.
+- **Fix**: `PatientPickerComponent.onInput()` now clears the chosen patient and emits `picked(null)` as soon as the text is edited after a pick, so the page drops the patient (the "patient-picked" line disappears and SALVA is disabled until a patient is picked again). Commit e1462f9, file `frontend/src/app/shared/components/patient-picker/patient-picker.component.ts`.
+- **How to verify**: on `/esenzioni` pick a patient, then type another name in the Paziente field without picking a suggestion: the picked patient line under the field must disappear and SALVA must be disabled; pick the second patient, save, and check the list shows the exemption for the second patient.
+- **Prevent recurrence**: none mentioned in the ticket or commit. **Assumed** (not in the ticket or commit): exemptions saved on the wrong patient before the fix stay in the list and are not corrected by the commit; they need to be checked and fixed by hand. The commit adds no test; an e2e test with `pickPatient()` that edits the field after a pick would cover it.
+- **Related**: LAB-19 (same bug in MediLab's patient picker, linked on the ticket), BIL-3 (Esenzioni page, where the picker was copied); the picker is documented in [Shared (forms, money, layout)](shared-forms-money-layout.md#bil-17-exemption-saved-for-the-previously-picked-patient)
 
 ### BIL-10: An expired exemption still makes the visit free
 - **Type**: bug
