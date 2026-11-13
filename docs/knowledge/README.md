@@ -7,7 +7,9 @@ Known problems of this application, their root causes and their fixes, one file 
 | Component | Description |
 |---|---|
 | [Import addebiti](import-addebiti.md) | Daily import of the services to charge (MediAgenda visits, MediLab tests) and the Addebiti page |
+| [Shared (forms, money, layout)](shared-forms-money-layout.md) | Frontend helpers shared by the pages: dates, money formatting, patient picker, app layout |
 
 ## Documented tickets
 
+- BIL-6: "Ieri" imports the day before yesterday ([Import addebiti](import-addebiti.md#bil-6-ieri-imports-the-day-before-yesterday), 2026-06-22)
 - BIL-5: Importing a day twice charges its visits twice ([Import addebiti](import-addebiti.md#bil-5-importing-a-day-twice-charges-its-visits-twice), 2026-06-16)

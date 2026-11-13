@@ -13,10 +13,22 @@ The daily import of the services to charge ("addebiti"). On the Addebiti page (`
 - `backend/src/main/resources/db/migration/V3__charges.sql`: the `charges` table
 - `frontend/src/app/features/charges/charges.component.ts`: the Addebiti page (day picker, IMPORTA, import result, open charges by patient)
 - `frontend/src/app/features/charges/charge-api.service.ts`: HTTP calls to `/api/charges`
+- `frontend/src/app/shared/utils/dates.ts` (shared helper): `dayFromToday()`, the default day and the Ieri / Oggi shortcuts, as local calendar days
 
-**People who know it**: Davide Greco (BIL-4, BIL-5: the visit import), Matteo Vitale (BIL-11, BIL-13: the MediLab test import), Chiara Marchetti (BIL-4: the Addebiti page)
+**People who know it**: Davide Greco (BIL-4, BIL-5: the visit import), Matteo Vitale (BIL-11, BIL-13: the MediLab test import), Chiara Marchetti (BIL-4, BIL-6: the Addebiti page)
 
 ## Known issues
+
+### BIL-6: "Ieri" imports the day before yesterday
+- **Type**: bug
+- **Resolved**: 2026-06-22 by Chiara Marchetti (commit 232b9d8)
+- **Symptom**: the night operator clicked **Ieri** on the Addebiti page (`/addebiti`) at 00:40 and the import ran for the day before yesterday instead of yesterday, so the wrong day was imported. Frontend only: the Giorno field (and its default value, which is yesterday) got a date one day too early just after midnight; **Oggi** likewise gave yesterday in that window.
+- **Search terms**: `Ieri`, `Oggi`, `Giorno`, `IMPORTA`, `Addebiti`, `/addebiti`, `Import addebiti`, `Ieri importa l'altro ieri`, `importato il giorno sbagliato`, `dopo mezzanotte`, `giorno sbagliato`, `yesterday imports the day before yesterday`, `wrong day imported`, `after midnight`, `wrong date`, `toISOString`, `UTC`, `time zone`, `fuso orario`
+- **Root cause**: `dayFromToday()` in `frontend/src/app/shared/utils/dates.ts` turned the date into "yyyy-MM-dd" with `Date.toISOString()`, which is UTC: just after midnight in Italy (Europe/Rome, UTC+1/+2) it is still the previous day in UTC, so "today" became yesterday and "Ieri" became the day before yesterday (**confirmed**: commit 232b9d8 and the comment by Chiara Marchetti on BIL-6).
+- **Fix**: new helper `localIsoDate(date)` in `frontend/src/app/shared/utils/dates.ts` builds "yyyy-MM-dd" from the local calendar day (`getFullYear` / `getMonth` / `getDate`), and `dayFromToday()` uses it instead of `toISOString()`. Commit 232b9d8, file `frontend/src/app/shared/utils/dates.ts`. No change in `charges.component.ts`: its Ieri / Oggi buttons and default date call `dayFromToday(-1)` / `dayFromToday(0)`. The same helper also gives the Esenzioni page its default "valid from" day and its expired check (`exemptions.component.ts`), which therefore had the same after-midnight shift and are fixed by the same commit (**assumed**: from reading the code; the ticket only reports the Addebiti page).
+- **How to verify**: with the browser in the Europe/Rome time zone and the clock between 00:00 and 01:00 (02:00 in summer), open `/addebiti`: Giorno defaults to yesterday's date, **Ieri** sets yesterday and **Oggi** sets today. In code: `localIsoDate(new Date(2026, 5, 22, 0, 40))` returns `2026-06-22`.
+- **Prevent recurrence**: the comment added at the top of `dates.ts` states the rule: calendar days are always the local day, never UTC. **Assumed** (not in the ticket or commit): any new code that formats a day should use `localIsoDate()` rather than `toISOString().slice(0, 10)`; no unit test for `dates.ts` was added by the fix.
+- **Related**: BIL-4 (the Addebiti page and visit import, linked on the ticket). Shared helper: [Shared (forms, money, layout)](shared-forms-money-layout.md#bil-6-ieri-imports-the-day-before-yesterday).
 
 ### BIL-5: Importing a day twice charges its visits twice
 - **Type**: bug
